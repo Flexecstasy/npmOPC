@@ -1,0 +1,63 @@
+# Единый реестр тегов OPC UA стенда -- источник истины для всех компонентов:
+#   - Этап 1 (opcua_server.server): создаёт узлы РОВНО с этими NodeId и
+#     сверяет результат с реестром при старте; при расхождении падает с
+#     явной ошибкой вместо того, чтобы молча разъехаться с клиентами;
+#   - Этап 2 (gateway.opcua_client): берёт список имён тегов отсюда;
+#   - Этап 3 (веб-дашборд): берёт unit/description для подписей;
+#   - Этап 4 (C-клиент на open62541): адресует узлы по этим NodeId напрямую
+#     (в отличие от Python-компонентов, которые ходят по browse name) --
+#     см. решение в registry/tags.py.
+#
+# node_id -- строка вида "ns=<N>;i=<N>". Индекс пространства имён (ns) для
+# тегов стенда стабилен и равен 2: сервер регистрирует ровно одно собственное
+# пространство имён (http://npo.electromashina/teststand) поверх двух
+# стандартных (ns=0 -- OPC UA core, ns=1 -- пространство приложения-сервера).
+
+tags:
+  - name: Temperature_Winding
+    node_id: "ns=2;i=2"
+    type: Double
+    unit: "°C"
+    description: "Температура обмотки статора"
+
+  - name: Temperature_Bearing
+    node_id: "ns=2;i=3"
+    type: Double
+    unit: "°C"
+    description: "Температура подшипника"
+
+  - name: Current_Phase
+    node_id: "ns=2;i=4"
+    type: Double
+    unit: "А"
+    description: "Ток фазы"
+
+  - name: Voltage
+    node_id: "ns=2;i=5"
+    type: Double
+    unit: "В"
+    description: "Напряжение питания"
+
+  - name: RPM
+    node_id: "ns=2;i=6"
+    type: Double
+    unit: "об/мин"
+    description: "Обороты вала"
+
+  - name: Vibration
+    node_id: "ns=2;i=7"
+    type: Double
+    unit: "мм/с"
+    description: "Уровень вибрации"
+
+  - name: TestStage
+    node_id: "ns=2;i=8"
+    type: String
+    unit: ""
+    description: "Текущая стадия испытания"
+
+  - name: MotorRunning
+    node_id: "ns=2;i=9"
+    type: Boolean
+    unit: ""
+    description: "Двигатель под нагрузкой"

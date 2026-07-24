@@ -1,0 +1,51 @@
+# Конфигурация шлюза-коллектора (Этап 2): подключение к OPC UA серверу,
+# подключение к PostgreSQL и уставки системы алармов.
+
+opcua:
+  endpoint: "opc.tcp://127.0.0.1:4840/teststand/server/"
+  namespace_uri: "http://npo.electromashina/teststand"
+  subscription_period_ms: 500     # период публикации подписки, мс
+  reconnect_delay_s: 5.0          # пауза перед повторной попыткой начального подключения
+
+database:
+  host: "localhost"
+  port: 5433   # проброшен на хосте на 5433, т.к. 5432 может быть занят другим проектом
+  database: "teststand"
+  user: "teststand"
+  password: "teststand"
+  min_pool_size: 1
+  max_pool_size: 5
+  buffer_max_size: 20000          # макс. размер буфера в памяти при недоступности БД
+  flush_interval_s: 1.0           # период попыток сброса буфера в БД
+
+alarms:
+  # Уставки по каждому числовому тегу. Хотя бы одна граница (warning_*/alarm_*)
+  # должна быть задана, иначе тег не участвует в системе алармов.
+  # hysteresis -- абсолютный гистерезис (в единицах тега) для защиты от дребезга
+  # при возврате в норму: уровень снижается только после того, как значение
+  # отступит от границы не менее чем на hysteresis.
+  setpoints:
+    Temperature_Winding:
+      warning_high: 100.0
+      alarm_high: 130.0
+      hysteresis: 3.0
+    Temperature_Bearing:
+      warning_high: 70.0
+      alarm_high: 90.0
+      hysteresis: 2.0
+    Current_Phase:
+      warning_high: 60.0
+      alarm_high: 75.0
+      hysteresis: 2.0
+    Voltage:
+      warning_low: 340.0
+      alarm_low: 300.0
+      hysteresis: 5.0
+    Vibration:
+      warning_high: 3.5
+      alarm_high: 5.5
+      hysteresis: 0.3
+    RPM:
+      warning_high: 1650.0
+      alarm_high: 1800.0
+      hysteresis: 20.0

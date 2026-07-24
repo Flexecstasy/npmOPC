@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# C-клиент (Этап 4): амальгамация open62541 и сборочные каталоги --
+# намеренно не коммитятся (см. README, раздел "Этап 4: получение amalgamation").
+c_client/third_party/
+c_client/build/
+c_client/build-linux/
+
+# Прочие сборочные каталоги, если появятся рядом с проектом
+build/
+*.egg-info/

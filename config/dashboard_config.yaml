@@ -1,0 +1,30 @@
+# Конфигурация веб-дашборда (Этап 3): адрес FastAPI-сервера, подключение
+# к PostgreSQL (та же БД, что пишет шлюз Этапа 2) и границы уровней
+# агрегации истории по ширине запрошенного окна.
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+
+database:
+  host: "localhost"
+  port: 5433
+  database: "teststand"
+  user: "teststand"
+  password: "teststand"
+  min_pool_size: 1
+  max_pool_size: 5
+
+history:
+  # Уровень агрегации выбирается по ширине окна (в секундах), не по числу
+  # строк -- ширина известна ДО запроса к БД.
+  #   окно <= raw_max_window_s              -> сырые точки, без агрегации
+  #   raw_max_window_s < окно <= medium_max_window_s  -> бакеты medium_bucket_s
+  #   medium_max_window_s < окно <= large_max_window_s -> бакеты large_bucket_s
+  #   окно > large_max_window_s              -> бакеты huge_bucket_s
+  raw_max_window_s: 300          # 5 минут
+  medium_max_window_s: 3600      # 1 час
+  medium_bucket_s: 10
+  large_max_window_s: 86400      # 24 часа
+  large_bucket_s: 60
+  huge_bucket_s: 300

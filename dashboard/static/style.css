@@ -1,0 +1,427 @@
+/* АСУ ТП испытательного стенда -- дашборд.
+   Тёмная приборная тема: инструментальная панель, а не маркетинговая страница.
+   Цифровые показания -- моноширинным шрифтом (табличные цифры), как на
+   реальных цифровых индикаторах щита управления. */
+
+:root {
+  --bg: #0a0e13;
+  --surface: #121822;
+  --surface-raised: #182131;
+  --border: #223040;
+  --text: #e7edf4;
+  --text-dim: #8695a7;
+  --accent: #4fb0ff;
+
+  --normal: #34d399;
+  --normal-dim: #1c4a3c;
+  --warning: #f5b942;
+  --warning-dim: #4a3c1c;
+  --alarm: #ef4444;
+  --alarm-dim: #4a1c1c;
+
+  --font-ui: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  min-height: 100vh;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  color: inherit;
+}
+
+/* -- шапка ---------------------------------------------------------------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--surface-raised), var(--surface));
+  flex-wrap: wrap;
+}
+
+.topbar__title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.topbar__org {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.topbar__name {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.topbar__stage {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.topbar__stage-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.topbar__stage-value {
+  font-family: var(--font-mono);
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.conn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+
+.conn__dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--normal);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--normal) 25%, transparent);
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+.conn--stale .conn__dot {
+  background: var(--alarm);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--alarm) 25%, transparent);
+  animation: none;
+}
+
+.conn--stale .conn__text {
+  color: var(--alarm);
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conn__dot {
+    animation: none;
+  }
+}
+
+/* -- навигация -------------------------------------------------------------- */
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  overflow-x: auto;
+}
+
+.tab {
+  appearance: none;
+  border: none;
+  background: none;
+  color: var(--text-dim);
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  padding: 0.8rem 1rem;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab.is-active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.tab:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+main {
+  flex: 1;
+  padding: 1.5rem;
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.panel {
+  display: none;
+}
+
+.panel.is-active {
+  display: block;
+}
+
+/* -- мнемосхема: SVG-схема -------------------------------------------------- */
+
+.schematic {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.5rem;
+  margin-bottom: 1.25rem;
+  overflow-x: auto;
+}
+
+.schematic svg {
+  display: block;
+  width: 100%;
+  min-width: 640px;
+  height: auto;
+}
+
+.schematic text {
+  font-family: var(--font-mono);
+  fill: var(--text-dim);
+  font-size: 11px;
+}
+
+.schematic .schematic__label {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* -- плитки параметров ------------------------------------------------------- */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.75rem;
+}
+
+.tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  transition: border-left-color 0.25s ease, background-color 0.25s ease;
+}
+
+.tile--normal {
+  border-left-color: var(--normal);
+}
+
+.tile--warning {
+  border-left-color: var(--warning);
+  background: linear-gradient(90deg, var(--warning-dim), var(--surface) 40%);
+}
+
+.tile--alarm {
+  border-left-color: var(--alarm);
+  background: linear-gradient(90deg, var(--alarm-dim), var(--surface) 40%);
+}
+
+.tile__label {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 0.35rem;
+}
+
+.tile__value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.tile__value {
+  font-family: var(--font-mono);
+  font-size: 1.7rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile__unit {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.tile__state {
+  margin-top: 0.4rem;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.tile--warning .tile__state {
+  color: var(--warning);
+}
+
+.tile--alarm .tile__state {
+  color: var(--alarm);
+}
+
+/* -- общие элементы -------------------------------------------------------- */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+}
+
+.muted {
+  color: var(--text-dim);
+}
+
+.badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+}
+
+.badge--normal {
+  background: var(--normal-dim);
+  color: var(--normal);
+}
+
+.badge--warning {
+  background: var(--warning-dim);
+  color: var(--warning);
+}
+
+.badge--alarm {
+  background: var(--alarm-dim);
+  color: var(--alarm);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--border);
+}
+
+th {
+  color: var(--text-dim);
+  font-weight: 500;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+tr.row--unacked {
+  background: color-mix(in srgb, var(--alarm) 8%, transparent);
+}
+
+button.btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button.btn:hover {
+  border-color: var(--accent);
+}
+
+button.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.toolbar label {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.toolbar select,
+.toolbar input {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.chart-card canvas {
+  max-height: 320px;
+}
+
+@media (min-width: 60rem) {
+  .charts-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: teststand_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: teststand
+      POSTGRES_USER: teststand
+      POSTGRES_PASSWORD: teststand
+    ports:
+      - "5433:5432"
+    volumes:
+      - teststand_pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U teststand -d teststand"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  teststand_pgdata:
